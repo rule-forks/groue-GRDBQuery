@@ -47,3 +47,9 @@ for target in package.targets where ![.system, .binary, .plugin, .macro, .test].
             .treatAllWarnings(as: .error),
         ]
 }
+
+// The original's sources stand here unchanged, so they build with the original's settings, which are none. The target
+// leaves this list when its sources are replaced.
+for target in package.targets where target.name == "GRDBQuery" {
+    target.swiftSettings = []
+}
