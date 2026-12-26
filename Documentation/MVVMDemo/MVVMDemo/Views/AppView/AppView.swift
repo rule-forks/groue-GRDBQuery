@@ -31,7 +31,7 @@ struct AppView: View {
             }
             .padding(.horizontal)
             .sheet(item: $viewModel.editedPlayer) { editedPlayer in
-                PlayerEditorView(id: editedPlayer.id)
+                PlayerEditionView(id: editedPlayer.id)
             }
             .navigationTitle("MVVM Demo")
         }

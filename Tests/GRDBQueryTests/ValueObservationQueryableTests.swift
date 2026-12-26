@@ -1,11 +1,10 @@
 import Combine
+import XCTest
 import GRDB
 import GRDBQuery
-import Testing
 
-struct ValueObservationQueryableTests {
-    @Test @MainActor
-    func initial_value_is_fetched_immediately() throws {
+class ValueObservationQueryableTests: XCTestCase {
+    @MainActor func test_initial_value_is_fetched_immediately() throws {
         struct Request: ValueObservationQueryable {
             static var defaultValue: Bool { false }
             
@@ -21,15 +20,14 @@ struct ValueObservationQueryableTests {
         
         let valueMutex = Mutex(false)
         _ = publisher.sink { completion in
-            if case .failure = completion { Issue.record() }
+            if case .failure = completion { XCTFail() }
         } receiveValue: { value in
             valueMutex.withLock { $0 = value }
         }
-        #expect(valueMutex.withLock { $0 })
+        XCTAssertTrue(valueMutex.withLock { $0 })
     }
     
-    @Test @MainActor
-    func initial_value_is_not_fetched_immediately_and_received_on_main_actor_with_async_option() async throws {
+    @MainActor func test_initial_value_is_not_fetched_immediately_and_received_on_main_actor_with_async_option() throws {
         struct Request: ValueObservationQueryable {
             static let queryableOptions = QueryableOptions.async
             static var defaultValue: Bool { false }
@@ -45,24 +43,23 @@ struct ValueObservationQueryableTests {
         let publisher = request.publisher(in: context)
         
         let valueMutex = Mutex(false)
-        var cancellable: AnyCancellable?
-        await withCheckedContinuation { continuation in
-            cancellable = publisher.sink { completion in
-                if case .failure = completion { Issue.record() }
-            } receiveValue: { value in
-                MainActor.assumeIsolated {
-                    valueMutex.withLock { $0 = value }
-                    continuation.resume()
-                }
+        let expectation = expectation(description: "value")
+        let cancellable = publisher.sink { completion in
+            if case .failure = completion { XCTFail() }
+        } receiveValue: { value in
+            MainActor.assumeIsolated {
+                valueMutex.withLock { $0 = value }
+                expectation.fulfill()
             }
-            #expect(!valueMutex.withLock { $0 })
         }
-        withExtendedLifetime(cancellable) { }
-        #expect(valueMutex.withLock { $0 })
+        XCTAssertFalse(valueMutex.withLock { $0 })
+        withExtendedLifetime(cancellable) {
+            wait(for: [expectation])
+        }
+        XCTAssertTrue(valueMutex.withLock { $0 })
     }
     
-    @Test @MainActor
-    func custom_context() throws {
+    @MainActor func test_custom_context() throws {
         struct DatabaseManager: TopLevelDatabaseReader {
             var reader: any DatabaseReader
         }
@@ -82,10 +79,10 @@ struct ValueObservationQueryableTests {
         
         let valueMutex = Mutex(false)
         _ = publisher.sink { completion in
-            if case .failure = completion { Issue.record() }
+            if case .failure = completion { XCTFail() }
         } receiveValue: { value in
             valueMutex.withLock { $0 = value }
         }
-        #expect(valueMutex.withLock { $0 })
+        XCTAssertTrue(valueMutex.withLock { $0 })
     }
 }

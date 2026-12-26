@@ -44,7 +44,7 @@ final class PlayerRepositoryTests: XCTestCase {
         _ = try repo.insert(Player(name: "Arthur", score: 1000, photoID: 1))
 
         // When we delete all players
-        try repo.deleteAllPlayers()
+        try repo.deleteAllPlayer()
         
         // Then no player exists
         let count = try repo.reader.read(Player.fetchCount(_:))

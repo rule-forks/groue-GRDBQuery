@@ -32,12 +32,12 @@ It comes in two flavors:
 
     See <doc:GettingStarted>.
 
-- The `@EnvironmentStateObject` property wrapper helps build `ObservableObject` models from the SwiftUI environment:
+- The `@EnvironmentStateObject` property wrapper helps building `ObservableObject` models from the SwiftUI environment:
 
     ```swift
     /// Displays an always up-to-date list of database players.
     struct PlayerList: View {
-        @EnvironmentStateObject var model: PlayerListModel
+        @EnvironmentStateObject var model: PlayerListModel = []
         
         init() {
             _model = EnvironmentStateObject { env in
@@ -50,23 +50,18 @@ It comes in two flavors:
         }
     }
 
-    @MainActor class PlayerListModel: ObservableObject {
-        @Published private(set) var players: [Player] = []
-        private var cancellable: AnyDatabaseCancellable?
+    class PlayerListModel: ObservableObject {
+        @Published private(set) var players: [Player]
+        private var cancellable: DatabaseCancellable?
 
         init(databaseContext: DatabaseContext) {
             let observation = ValueObservation.tracking { db in
                 try Player.fetchAll(db)
-            }
-            do {
-                let reader = try databaseContext.reader
-                cancellable = observation.start(in: reader, scheduling: .immediate) { error in
-                    // Handle error
-                } onChange: { [weak self] players in
-                    self?.players = players
-                }
-            } catch {
+            } 
+            cancellable = observation.start(in: databaseContext.reader, scheduling: .immediate) { error in
                 // Handle error
+            } onChange: { players in
+                self.players =  players
             }
         }
     }
@@ -102,16 +97,16 @@ Both techniques can be used in a single application, so that developers can run 
 - <doc:CustomDatabaseContexts>
 - ``DatabaseContext``
 - ``DatabaseContextError``
-- ``SwiftUICore/View/databaseContext(_:)``
+- ``SwiftUI/View/databaseContext(_:)``
 - ``SwiftUI/Scene/databaseContext(_:)``
-- ``SwiftUICore/EnvironmentValues/databaseContext``
+- ``SwiftUI/EnvironmentValues/databaseContext``
 - ``TopLevelDatabaseReader``
 
 ### Controlling observation
 
-- ``SwiftUICore/View/queryObservation(_:)``
+- ``SwiftUI/View/queryObservation(_:)``
 - ``QueryObservation``
-- ``SwiftUICore/EnvironmentValues/queryObservationEnabled``
+- ``SwiftUI/EnvironmentValues/queryObservationEnabled``
 
 ### The MVVM architecture
 

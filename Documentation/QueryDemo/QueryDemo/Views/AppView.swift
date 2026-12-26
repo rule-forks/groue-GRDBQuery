@@ -35,7 +35,7 @@ struct AppView: View {
             }
             .padding(.horizontal)
             .sheet(item: $editedPlayer) { player in
-                PlayerEditorView(id: player.id)
+                PlayerEditionView(id: player.id)
             }
             .navigationTitle("@Query Demo")
         }

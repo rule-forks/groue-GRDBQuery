@@ -1,10 +1,9 @@
 import GRDB
-import Testing
+import XCTest
 @testable import GRDBQuery
 
-struct DatabaseContextTests {
-    @Test @MainActor
-    func relationship_with_TopLevelDatabaseReader_and_main_actor() {
+class DatabaseContextTests: XCTestCase {
+    @MainActor func test_relationship_with_TopLevelDatabaseReader_and_main_actor() {
         // This test passes if it compiles without any compiler warning.
         @MainActor struct DatabaseManager: TopLevelDatabaseReader {
             var reader: any DatabaseReader {

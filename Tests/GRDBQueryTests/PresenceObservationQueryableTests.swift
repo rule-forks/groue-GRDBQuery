@@ -1,11 +1,10 @@
 import Combine
+import XCTest
 import GRDB
 import GRDBQuery
-import Testing
 
-struct PresenceObservationQueryableTests {
-    @Test @MainActor
-    func initial_value_is_fetched_immediately() throws {
+class PresenceObservationQueryableTests: XCTestCase {
+    @MainActor func test_initial_value_is_fetched_immediately() throws {
         struct Request: PresenceObservationQueryable {
             func fetch(_ db: Database) throws -> Bool? {
                 true
@@ -19,15 +18,14 @@ struct PresenceObservationQueryableTests {
         
         let valueMutex = Mutex<Presence<Bool>>(.missing)
         _ = publisher.sink { completion in
-            if case .failure = completion { Issue.record() }
+            if case .failure = completion { XCTFail() }
         } receiveValue: { value in
             valueMutex.withLock { $0 = value }
         }
-        #expect(valueMutex.withLock { $0 }.value == true)
+        XCTAssertEqual(valueMutex.withLock { $0 }.value, true)
     }
     
-    @Test @MainActor
-    func initial_value_is_not_fetched_immediately_and_received_on_main_actor_with_async_option() async throws {
+    @MainActor func test_initial_value_is_not_fetched_immediately_and_received_on_main_actor_with_async_option() throws {
         struct Request: PresenceObservationQueryable {
             static let queryableOptions = QueryableOptions.async
             
@@ -42,24 +40,23 @@ struct PresenceObservationQueryableTests {
         let publisher = request.publisher(in: context)
         
         let valueMutex = Mutex<Presence<Bool>>(.missing)
-        var cancellable: AnyCancellable?
-        await withCheckedContinuation { continuation in
-            cancellable = publisher.sink { completion in
-                if case .failure = completion { Issue.record() }
-            } receiveValue: { value in
-                MainActor.assumeIsolated {
-                    valueMutex.withLock { $0 = value }
-                    continuation.resume()
-                }
+        let expectation = expectation(description: "value")
+        let cancellable = publisher.sink { completion in
+            if case .failure = completion { XCTFail() }
+        } receiveValue: { value in
+            MainActor.assumeIsolated {
+                valueMutex.withLock { $0 = value }
+                expectation.fulfill()
             }
-            #expect(!valueMutex.withLock { $0 }.exists)
         }
-        withExtendedLifetime(cancellable) { }
-        #expect(valueMutex.withLock { $0 }.value == true)
+        XCTAssertFalse(valueMutex.withLock { $0 }.exists)
+        withExtendedLifetime(cancellable) {
+            wait(for: [expectation])
+        }
+        XCTAssertEqual(valueMutex.withLock { $0 }.value, true)
     }
     
-    @Test @MainActor
-    func custom_context() throws {
+    @MainActor func test_custom_context() throws {
         struct DatabaseManager: TopLevelDatabaseReader {
             var reader: any DatabaseReader
         }
@@ -78,10 +75,10 @@ struct PresenceObservationQueryableTests {
         
         let valueMutex = Mutex<Presence<Bool>>(.missing)
         _ = publisher.sink { completion in
-            if case .failure = completion { Issue.record() }
+            if case .failure = completion { XCTFail() }
         } receiveValue: { value in
             valueMutex.withLock { $0 = value }
         }
-        #expect(valueMutex.withLock { $0 }.value == true)
+        XCTAssertEqual(valueMutex.withLock { $0 }.value, true)
     }
 }

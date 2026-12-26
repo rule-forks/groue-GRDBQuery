@@ -10,7 +10,7 @@ extension EnvironmentValues {
     /// operations within the SwiftUI environment.
     ///
     /// To set the database context in the environment, use
-    /// ``SwiftUICore/View/databaseContext(_:)``.
+    /// ``SwiftUI/View/databaseContext(_:)``.
     fileprivate(set) public var databaseContext: DatabaseContext {
         get { self[DatabaseContextKey.self] }
         set { self[DatabaseContextKey.self] = newValue }
@@ -41,7 +41,7 @@ extension View {
 }
 
 extension Scene {
-    /// Sets the database context in the SwiftUI environment of a `Scene`.
+    /// Set the database context in the SwiftUI environment of a `Scene`.
     ///
     /// For example:
     ///

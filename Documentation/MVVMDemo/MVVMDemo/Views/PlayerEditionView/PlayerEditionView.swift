@@ -1,17 +1,17 @@
 import GRDBQuery
 import SwiftUI
 
-/// The sheet for editing a player.
+/// The sheet for player edition.
 ///
-/// In this demo app, this view doesn't want to remain on screen
+/// In this demo app, this view don't want to remain on screen
 /// whenever the edited player no longer exists in the database.
-struct PlayerEditorView: View {
+struct PlayerEditionView: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentStateObject private var viewModel: PlayerEditorViewModel
+    @EnvironmentStateObject private var viewModel: PlayerEditionViewModel
     
     init(id: Int64) {
         _viewModel = EnvironmentStateObject {
-            PlayerEditorViewModel(playerRepository: $0.playerRepository, id: id)
+            PlayerEditionViewModel(playerRepository: $0.playerRepository, id: id)
         }
     }
     
@@ -50,11 +50,11 @@ struct PlayerEditorView: View {
 // MARK: - Previews
 
 #Preview("Existing player") {
-    PlayerEditorView(id: 1)
+    PlayerEditionView(id: 1)
         .playerRepository(.populated(playerId: 1))
 }
 
 #Preview("Missing player") {
-    PlayerEditorView(id: -1)
+    PlayerEditionView(id: -1)
         .playerRepository(.empty())
 }

@@ -59,17 +59,17 @@ struct DeletePlayersButton: View {
         Button {
             switch mode {
             case .delete:
-                _ = try! playerRepository.deleteAllPlayers()
+                _ = try! playerRepository.deleteAllPlayer()
                 
             case let .deleteAfter(action):
                 action()
                 Task {
                     try await Task.sleep(nanoseconds: 100_000_000)
-                    try playerRepository.deleteAllPlayers()
+                    try playerRepository.deleteAllPlayer()
                 }
                 
             case let .deleteBefore(action):
-                _ = try! playerRepository.deleteAllPlayers()
+                _ = try! playerRepository.deleteAllPlayer()
                 action()
             }
         } label: {
