@@ -1,3 +1,59 @@
+# groue-GRDBQuery
+
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+
+A fork of `groue/GRDBQuery`. Not affiliated with `groue`.
+
+The API of [GRDBQuery](https://github.com/groue/GRDBQuery) 0.11.0. The code is the original's, unchanged. Its one dependency is [groue-GRDB.swift](https://github.com/rule-forks/groue-GRDB.swift), the fork of GRDB.swift, in place of GRDB.swift itself. Its use is to a project that already takes that fork: GRDBQuery then stands on the same GRDB as the rest of the project, with no mirror for GRDBQuery.
+
+Code that is written against GRDBQuery builds against this package when its manifest changes the lines below. The module and the product are still `GRDBQuery`.
+
+```swift
+// The original
+.package(url: "https://github.com/groue/GRDBQuery", from: "0.11.0")
+.product(name: "GRDBQuery", package: "GRDBQuery")
+
+// This fork
+.package(url: "https://github.com/rule-forks/groue-GRDBQuery", branch: "main")
+.product(name: "GRDBQuery", package: "groue-GRDBQuery")
+```
+
+A project that uses GRDB beside GRDBQuery takes the GRDB fork too, as its README says:
+
+```swift
+.package(url: "https://github.com/rule-forks/groue-GRDB.swift", branch: "main")
+.product(name: "GRDB", package: "groue-GRDB.swift")
+```
+
+It needs Swift 6.4, and Apple's platforms only, as the original does. The manifest also declares at least version 27 for each platform, because the GRDB fork does; an app with an older minimum stays on the original:
+
+```swift
+platforms: [.macOS("27.0"), .iOS("27.0")]
+```
+
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes `https://github.com/groue/GRDBQuery` or `https://github.com/groue/GRDB.swift`, the root package also sets a mirror for each, and SwiftPM fetches the fork in its place. SwiftPM reads an address with `.git` at its end as another one, so set the line that the other dependency writes, or both:
+
+```sh
+swift package config set-mirror --original https://github.com/groue/GRDBQuery --mirror https://github.com/rule-forks/groue-GRDBQuery
+swift package config set-mirror --original https://github.com/groue/GRDB.swift --mirror https://github.com/rule-forks/groue-GRDB.swift
+```
+
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. No rule.codes package depends on this one.
+
+The original's demo apps are left out, because they take the original GRDB.
+
+## What is kept from GRDBQuery 0.11.0
+
+- `Sources/GRDBQuery`: rule.codes has no replacement for GRDBQuery's property wrappers and its `Queryable` protocols, so the original's code is the fork.
+
+## License
+
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, documentation, tests and code of GRDBQuery are Gwendal Roué's, under the MIT licence in `LICENSE-MIT`.
+
+## The original's README
+
+What follows is the README of GRDBQuery 0.11.0, unchanged. Its installation section is about the original package.
+
 # GRDBQuery
 
 **Latest release**: March 15, 2025 • [version 0.11.0](https://github.com/groue/GRDBQuery/tree/0.11.0) • [CHANGELOG](CHANGELOG.md)

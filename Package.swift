@@ -1,4 +1,4 @@
-// swift-tools-version:6.0
+// swift-tools-version: 6.4
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
@@ -6,34 +6,44 @@ import PackageDescription
 let package = Package(
     name: "GRDBQuery",
     platforms: [
-        .iOS(.v14),
-        .macOS(.v11),
-        .tvOS(.v14),
-        .watchOS(.v7),
+        .iOS(.v27),
+        .macOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
     ],
     products: [
-        // Products define the executables and libraries a package produces, and make them visible to other packages.
-        .library(
-            name: "GRDBQuery",
-            targets: ["GRDBQuery"]),
+        .library(name: "GRDBQuery", targets: ["GRDBQuery"])
     ],
     dependencies: [
-        // Dependencies declare other packages that this package depends on.
-        .package(url: "https://github.com/groue/GRDB.swift", from: "7.0.0"),
+        .package(url: "https://github.com/rule-forks/groue-GRDB.swift", branch: "main")
     ],
     targets: [
-        // Targets are the basic building blocks of a package. A target can define a module or a test suite.
-        // Targets can depend on other targets in this package, and on products in packages this package depends on.
         .target(
             name: "GRDBQuery",
-            dependencies: [
-                .product(name: "GRDB", package: "GRDB.swift"),
-            ]),
+            dependencies: [.product(name: "GRDB", package: "groue-GRDB.swift")]
+        ),
         .testTarget(
             name: "GRDBQueryTests",
             dependencies: [
-                "GRDBQuery",
-                .product(name: "GRDB", package: "GRDB.swift"),
-            ]),
-    ]
+                .target(name: "GRDBQuery"),
+                .product(name: "GRDB", package: "groue-GRDB.swift"),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
 )
+
+for target in package.targets where ![.system, .binary, .plugin, .macro, .test].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
+}
