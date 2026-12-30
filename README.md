@@ -1,8 +1,8 @@
 # groue-GRDBQuery
 
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+A fork of [groue/GRDBQuery](https://github.com/groue/GRDBQuery) 0.11.0: its API over rule.codes' packages. Not affiliated with groue.
 
-A fork of `groue/GRDBQuery`. Not affiliated with `groue`.
+The original is the work of groue, under the MIT licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-MIT`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
 The API of [GRDBQuery](https://github.com/groue/GRDBQuery) 0.11.0. The code is the original's, unchanged. Its one dependency is [groue-GRDB.swift](https://github.com/rule-forks/groue-GRDB.swift), the fork of GRDB.swift, in place of GRDB.swift itself. Its use is to a project that already takes that fork: GRDBQuery then stands on the same GRDB as the rest of the project, with no mirror for GRDBQuery.
 
@@ -46,9 +46,14 @@ The original's demo apps are left out, because they take the original GRDB.
 
 - `Sources/GRDBQuery`: rule.codes has no replacement for GRDBQuery's property wrappers and its `Queryable` protocols, so the original's code is the fork.
 
+## Notice
+
+The names, documentation, tests and code of GRDBQuery are Gwendal Roué's, under the MIT licence in `LICENSE-MIT`.
+
 ## License
 
-This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, documentation, tests and code of GRDBQuery are Gwendal Roué's, under the MIT licence in `LICENSE-MIT`.
+- rule.codes' own code: the AGPL 3.0 only (`LICENSE`), or the [commercial licence](https://rule.codes/licence), which is not on sale yet.
+- The original's code: the MIT licence (`LICENSE-MIT`).
 
 ## The original's README
 
